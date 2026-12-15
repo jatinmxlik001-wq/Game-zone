@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Game Zone</title>
+<meta name="claude:search" content="Game Zone is a collection of 20 quick mini games on one page: tap, reaction, memory, whack-a-mole, tic-tac-toe, snake, math, typing, hangman, simon and more. Each game keeps a best score. Colorful and made for phones, like an arcade menu.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f1ff;--card:#fff;--text:#1d1a33;--muted:#6b678a;--accent:#7c3aed;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#13111f;--card:#1f1b33;--text:#f1eeff;--muted:#9a95c0;--accent:#a78bfa}}
+:root[data-theme=dark]{--bg:#13111f;--card:#1f1b33;--text:#f1eeff;--muted:#9a95c0;--accent:#a78bfa}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.w{max-width:520px;margin:auto;padding:14px}
+h1{margin:6px 0;font-size:26px;text-align:center}h2{text-align:center;margin:6px}p{color:var(--muted);text-align:center;font-size:14px;margin:6px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px;background:var(--accent);color:#fff;cursor:pointer}
+button:disabled{opacity:.4}button.alt{background:var(--card);color:var(--text)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.card{background:var(--card);color:var(--text);display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;box-shadow:0 1px 5px rgba(0,0,0,.12)}
+.card span{font-size:34px}.card small{color:var(--muted);font-weight:500}
+.card2{background:var(--card);border-radius:18px;padding:20px;margin:20px 0}
+.hd{display:flex;justify-content:space-between;align-items:center;margin:6px 0;font-size:14px}.sm{padding:6px 14px}
+.gr{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px;margin:10px 0}
+.cell{aspect-ratio:1;font-size:26px;padding:0;background:var(--card);color:var(--text);border:2px solid rgba(124,58,237,.25)}
+.cell:disabled{opacity:1}
+.row{display:flex;gap:10px;margin:10px 0}.row button{flex:1}
+.big{width:100%;padding:60px 0;font-size:24px;margin-top:20px}.big2{padding:22px 0;font-size:26px}
+.ar{position:relative;height:55vh;background:var(--card);border-radius:18px;overflow:hidden;margin-top:10px}
+.dot{position:absolute;width:54px;height:54px;border-radius:50%;padding:0}
+input{font-size:18px;padding:12px;width:100%;border-radius:12px;border:2px solid rgba(124,58,237,.3);background:var(--card);color:var(--text);text-align:center;user-select:text;-webkit-user-select:text;margin:8px 0}
+.kb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}.key{width:38px;padding:10px 0}
+.cv{width:min(100%,320px);display:block;margin:10px auto;border-radius:12px}
+</style>
+</head>
+<body>
+<div class="w" id="app"></div>
+<script>
+const $=s=>document.querySelector(s),R=n=>Math.floor(Math.random()*n),sh=a=>a.sort(()=>Math.random()-.5);
+let tm=[],ci=0;
+const cl=()=>{tm.forEach(clearTimeout);tm=[]},
+I=(f,t)=>{const i=setInterval(f,t);tm.push(i);return i},
+O=(f,t)=>{const i=setTimeout(f,t);tm.push(i);return i},
+B=(t,f,c)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;b.className=c||'';return b},
+tmr=(s,f)=>{let t=s;$('#tm').textContent='⏱ '+t;I(()=>{$('#tm').textContent='⏱ '+--t;if(t<=0)f()},1000)},
+gb=i=>{try{return +localStorage.getItem('gz'+i)||0}catch(e){return 0}},
+sb=(i,v)=>{try{localStorage.setItem('gz'+i,v)}catch(e){}};
+const G=[
+['Tap Rush','🎯',(a,sc,end)=>{let s=0;a.innerHTML='<div class=ar id=ar></div>';const ar=$('#ar'),sp=()=>{ar.innerHTML='';const b=B('',()=>{sc(++s);sp()},'dot');b.style.cssText='left:'+R(80)+'%;top:'+R(80)+'%;background:hsl('+R(360)+' 80% 55%)';ar.append(b)};sp();tmr(20,()=>end(s,'Time up!'))}],
+['Reaction','⚡',(a,sc,end)=>{const b=B('Green ka wait karo…',0,'big');a.append(b);let st=0,go=0;b.style.background='#e5383b';O(()=>{go=1;st=Date.now();b.style.background='#06d6a0';b.textContent='TAP!'},1000+R(2500));b.onclick=()=>{if(!go)end(0,'Bahut jaldi! Green ka wait karo.');else{const ms=Date.now()-st;end(Math.max(0,1000-ms),ms+' ms')}}}],
+['Memory','🧠',(a,sc,end)=>{const e=sh([...'🐶🐱🦊🐼🐸🦁🐵🐯'].flatMap(x=>[x,x]));let o=[],m=0,mv=0;a.innerHTML='<div class=gr style=--n:4></div>';const g=a.firstChild;e.forEach(x=>{const b=B('?',()=>{if(o.length>1)return;b.textContent=x;b.disabled=1;o.push(b);if(o.length==2){sc(++mv);if(o[0].textContent==x){m++;o=[];if(m==8)end(Math.max(0,100-mv*4),mv+' moves mein jeeta!')}else O(()=>{o.forEach(y=>{y.textContent='?';y.disabled=0});o=[]},600)}},'cell');g.append(b)})}],
+['Whack-a-Mole','🐹',(a,sc,end)=>{let s=0,p=-1;a.innerHTML='<div class=gr style=--n:3></div>';const g=a.firstChild,c=[];for(let i=0;i<9;i++){const b=B('',()=>{if(i==p){sc(++s);b.textContent='';p=-1}},'cell');c.push(b);g.append(b)}I(()=>{c.forEach(x=>x.textContent='');p=R(9);c[p].textContent='🐹'},700);tmr(20,()=>end(s,'Time up!'))}],
+['Number Guess','🔢',(a,sc,end)=>{const n=1+R(100);let t=0;a.innerHTML='<p id=h>1 se 100 ke beech number socho</p><input id=i type=number inputmode=numeric>';const i=$('#i');a.append(B('Guess',()=>{const v=+i.value;if(!v)return;sc(++t);if(v==n)end(Math.max(0,100-t*10),'Sahi! '+t+' guess mein');else $('#h').textContent=v<n?'⬆️ Bada number':'⬇️ Chhota number';i.value=''},'big2'))}],
+['Rock Paper','✊',(a,sc,end)=>{let w=0,l=0;const E=['✊','✋','✌️'];a.innerHTML='<h1 id=o>🤖 vs 🧑</h1><p>Pehle 5 jeet wala jeetega</p><div class=row id=r></div>';E.forEach((x,i)=>$('#r').append(B(x,()=>{const c=R(3),d=(i-c+3)%3;$('#o').textContent=E[c]+' vs '+x+(d==0?' Draw':d==1?' Jeet!':' Haar');if(d==1)w++;if(d==2)l++;sc(w);if(w==5||l==5)end(w*20,w==5?'Tum jeete!':'Computer jeeta')},'big2')))}],
+['Tic Tac Toe','❌',(a,sc,end)=>{const b=Array(9).fill(''),L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],W=p=>L.some(l=>l.every(i=>b[i]==p));a.innerHTML='<div class=gr style=--n:3></div>';const c=[],g=a.firstChild,chk=()=>W('X')?(end(100,'Tum jeete! 🎉'),1):W('O')?(end(0,'Computer jeeta'),1):b.every(x=>x)?(end(30,'Draw'),1):0;for(let i=0;i<9;i++){const x=B('',()=>{if(b[i])return;b[i]='X';x.textContent='❌';if(chk())return;const f=p=>{for(const l of L){const e=l.filter(j=>!b[j]);if(e.length==1&&l.filter(j=>b[j]==p).length==2)return e[0]}};let m=f('O');if(m==null)m=f('X');if(m==null){const e=b.map((v,j)=>v?-1:j).filter(j=>j>=0);m=e[R(e.length)]}b[m]='O';c[m].textContent='⭕';chk()},'cell');c.push(x);g.append(x)}}],
+['Math Quiz','➕',(a,sc,end)=>{let s=0,an;a.innerHTML='<h1 id=q></h1><input id=i type=number inputmode=numeric>';const i=$('#i'),q=()=>{const x=2+R(12),y=2+R(12),o=R(3);an=o?o==1?x+y:x*y:x-y;$('#q').textContent=x+(o?o==1?' + ':' × ':' − ')+y+' = ?';i.value=''};i.oninput=()=>{if(i.value!==''&&+i.value==an){sc(++s);q()}};q();i.focus();tmr(30,()=>end(s*10,s+' sahi jawab'))}],
+['Simon','🔴',(a,sc,end)=>{const C=['#e5383b','#ffb703','#06d6a0','#3a86ff'],q=[];let p=0,lock=1;a.innerHTML='<p>Pattern yaad rakho aur dohrao</p><div class=gr style=--n:2></div>';const g=a.lastChild,c=C.map((x,i)=>{const b=B('',()=>{if(lock)return;fl(i);if(i!=q[p])return end(q.length-1,'Galat! Round '+q.length);if(++p==q.length){sc(q.length);lock=1;O(nx,700)}},'cell');b.style.background=x;b.style.opacity=.45;g.append(b);return b}),fl=i=>{c[i].style.opacity=1;O(()=>c[i].style.opacity=.45,300)},nx=()=>{q.push(R(4));p=0;lock=1;q.forEach((v,k)=>O(()=>fl(v),k*600+200));O(()=>lock=0,q.length*600+200)};nx()}],
+['Snake','🐍',(a,sc,end)=>{const N=15,cv=document.createElement('canvas');cv.width=cv.height=300;cv.className='cv';a.append(cv);const x=cv.getContext('2d');let s=[[7,7]],d=[1,0],n=[1,0],f=[3,3];const pl=()=>{do f=[R(N),R(N)];while(s.some(p=>p[0]==f[0]&&p[1]==f[1]))},r=document.createElement('div');r.className='row';[['⬅️',-1,0],['⬆️',0,-1],['⬇️',0,1],['➡️',1,0]].forEach(([t,u,v])=>r.append(B(t,()=>{if(u+d[0]||v+d[1])n=[u,v]})));a.append(r);I(()=>{d=n;const h=[s[0][0]+d[0],s[0][1]+d[1]];if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||s.some(p=>p[0]==h[0]&&p[1]==h[1]))return end(s.length-1,'Game over');s.unshift(h);if(h[0]==f[0]&&h[1]==f[1]){sc(s.length-1);pl()}else s.pop();x.fillStyle='#111';x.fillRect(0,0,300,300);x.fillStyle='#06d6a0';s.forEach(p=>x.fillRect(p[0]*20+1,p[1]*20+1,18,18));x.fillStyle='#e5383b';x.fillRect(f[0]*20+1,f[1]*20+1,18,18)},170)}],
+['Odd One Out','🔍',(a,sc,end)=>{let s=0;const P=[['😀','😃'],['🐶','🐕'],['🌕','🌝'],['🍎','🍏'],['⭐','🌟'],['😡','😠']];a.innerHTML='<p>Alag emoji dhundo</p><div class=gr id=g></div>';const g=$('#g'),r=()=>{g.innerHTML='';const n=Math.min(6,3+(s>>2)),[x,y]=P[R(P.length)],o=R(n*n);g.style.setProperty('--n',n);for(let i=0;i<n*n;i++)g.append(B(i==o?y:x,()=>{if(i==o){sc(++s);r()}else end(s*10,'Galat! '+s+' sahi')},'cell'))};r();tmr(30,()=>end(s*10,s+' mil gaye'))}],
+['Color Match','🎨',(a,sc,end)=>{let s=0,m;const N=['LAAL','NEELA','HARA','PEELA'],C=['#e5383b','#3a86ff','#06d6a0','#ffb703'];a.innerHTML='<h1 id=w></h1><p>Kya shabd ka rang uske naam se match karta hai?</p><div class=row id=r></div>';const q=()=>{const i=R(4),j=R(2)?i:R(4);m=i==j;$('#w').textContent=N[i];$('#w').style.color=C[j]};q();[['✅ Haan',1],['❌ Nahi',0]].forEach(([t,v])=>$('#r').append(B(t,()=>{if(!!v==m){sc(++s);q()}else end(s*10,s+' sahi')},'big2')));tmr(20,()=>end(s*10,s+' sahi'))}],
+['Higher Lower','🃏',(a,sc,end)=>{let s=0,c=1+R(13);a.innerHTML='<h1 id=c></h1><p>Agla card bada ya chhota?</p><div class=row id=r></div>';const d=()=>$('#c').textContent='🃏 '+c;d();[['⬆️ Higher',1],['⬇️ Lower',-1]].forEach(([t,v])=>$('#r').append(B(t,()=>{const n=1+R(13);if(n==c){d();return}if((n-c)*v>0){sc(++s);c=n;d()}else end(s*10,'Agla card '+n+' tha')},'big2')))}],
+['Dice Duel','🎲',(a,sc,end)=>{let y=0,c=0,r=0;a.innerHTML='<h1 id=o>🎲 vs 🎲</h1><p>5 round, jyada jeet wala jeete</p>';a.append(B('Roll!',()=>{const p=1+R(6),q=1+R(6);r++;if(p>q)y++;if(q>p)c++;$('#o').textContent='Tum '+p+' | PC '+q;sc(y);if(r==5)end(y*20,y>c?'Tum jeete!':y<c?'PC jeeta':'Draw')},'big2'))}],
+['Click Speed','👆',(a,sc,end)=>{let s=0;a.append(B('TAP TAP TAP!',()=>sc(++s),'big'));tmr(10,()=>end(s,s+' taps = '+s/10+' per second'))}],
+['Typing','⌨️',(a,sc,end)=>{let s=0,w;const L='apple mango tiger river cloud stone dream light happy music green smile ocean flame brave'.split(' ');a.innerHTML='<h1 id=w></h1><input id=i autocapitalize=off autocomplete=off>';const i=$('#i'),n=()=>{w=L[R(L.length)];$('#w').textContent=w;i.value=''};i.oninput=()=>{if(i.value.toLowerCase()==w){sc(++s);n()}};n();i.focus();tmr(30,()=>end(s*10,s+' words'))}],
+['Lights Out','💡',(a,sc,end)=>{const b=Array(16).fill(0),c=[];let mv=0;a.innerHTML='<p>Saari lights band karo</p><div class=gr style=--n:4></div>';const g=a.lastChild,t=i=>{if(i>=0&&i<16)b[i]^=1},p=i=>{const x=i%4;t(i);t(i-4);t(i+4);if(x>0)t(i-1);if(x<3)t(i+1)},d=()=>c.forEach((e,i)=>e.style.background=b[i]?'#ffb703':'#444');for(let i=0;i<16;i++){const e=B('',()=>{p(i);sc(++mv);d();if(!b.some(x=>x))end(Math.max(0,100-mv*3),mv+' moves mein sab lights band!')},'cell');c.push(e);g.append(e)}for(let k=0;k<8;k++)p(R(16));if(!b.some(x=>x))p(5);d()}],
+['Piano Tiles','🎹',(a,sc,end)=>{let s=0;const q=[R(4),R(4),R(4),R(4)];a.innerHTML='<p>Sabse neeche wali kaali tile tap karo</p><div class=gr style=--n:4></div>';const g=a.lastChild,c=[],d=()=>c.forEach((e,i)=>e.style.background=q[i>>2]==i%4?'#111':'#fff');for(let i=0;i<16;i++){const e=B('',()=>{if(i>>2!=3)return;if(i%4==q[3]){q.pop();q.unshift(R(4));sc(++s);d()}else end(s*5,s+' tiles')},'cell');c.push(e);g.append(e)}d();tmr(15,()=>end(s*5,s+' tiles'))}],
+['Hangman','🔤',(a,sc,end)=>{const W='planet,guitar,rocket,jungle,pencil,castle,dragon,window,butter,garden'.split(','),w=W[R(W.length)],g=new Set;let e=0;a.innerHTML='<h1 id=w></h1><p id=l></p><div class=kb id=k></div>';const d=()=>{$('#w').textContent=[...w].map(x=>g.has(x)?x:'_').join(' ');$('#l').textContent='❤️'.repeat(6-e)};d();for(const x of 'abcdefghijklmnopqrstuvwxyz')$('#k').append(B(x,function(){this.disabled=1;g.add(x);if(!w.includes(x)){sc(++e);if(e==6)return end(0,'Word tha: '+w)}d();if([...w].every(y=>g.has(y)))end(100-e*10,'Sahi! Word: '+w)},'key'))}],
+['Coin Flip','🪙',(a,sc,end)=>{let s=0;a.innerHTML='<h1 id=o>🪙</h1><p>Heads ya Tails? Streak banao!</p><div class=row id=r></div>';[['Heads',0],['Tails',1]].forEach(([t,v])=>$('#r').append(B(t,()=>{const x=R(2);$('#o').textContent=x?'Tails':'Heads';if(x==v)sc(++s);else end(s*10,'Streak: '+s)},'big2')))}]
+];
+const app=$('#app');
+function home(){cl();app.innerHTML='<h1>🎮 Game Zone</h1><p>20 mini games. Koi bhi chuno!</p>';const g=document.createElement('div');g.className='g';G.forEach((x,i)=>{const c=B('',()=>run(i),'card');c.innerHTML='<span>'+x[1]+'</span><b>'+x[0]+'</b><small>Best: '+gb(i)+'</small>';g.append(c)});app.append(g)}
+function run(i){cl();ci=i;app.innerHTML='<div class=hd><span id=bk></span><b>'+G[i][1]+' '+G[i][0]+'</b><span id=tm></span></div><div class=hd><span>Score: <b id=sc>0</b></span><span>Best: '+gb(i)+'</span></div><div id=a></div>';$('#bk').append(B('←',home,'sm'));G[i][2]($('#a'),v=>$('#sc').textContent=v,end)}
+function end(v,m){cl();const b=gb(ci),n=v>b;if(n)sb(ci,v);const a=$('#a');a.innerHTML='<div class=card2><h1>'+(n?'🏆 Naya best!':'Game khatam')+'</h1><p>'+(m||'')+'</p><h2>Score: '+v+'</h2></div>';const r=document.createElement('div');r.className='row';r.append(B('Phir se',()=>run(ci)),B('Menu',home,'alt'));a.append(r)}
+home();
+</script>
+</body>
+</html>
